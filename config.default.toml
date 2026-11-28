@@ -1,0 +1,29 @@
+# LazyType Default Configuration
+# Copy to %APPDATA%\LazyType\config.toml to customize.
+
+[audio]
+sample_rate = 16000
+frame_samples = 512
+device = "default"
+pre_roll_ms = 300
+min_speech_ms = 250
+endpoint_silence_ms = 700
+max_segment_ms = 15000
+
+[stt]
+model = "distil-large-v3"
+device = "cuda"
+compute_type = "float16"
+fallback_model = "small.en"
+fallback_compute_type = "int8"
+language = "en"
+beam_size = 1
+
+[ui]
+hotkey = "<ctrl>+<shift>+<space>"
+
+[inject]
+paste_delay_ms = 120
+
+[logging]
+level = "INFO"

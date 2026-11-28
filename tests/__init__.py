@@ -1,0 +1,1 @@
+"""LazyType test suite."""

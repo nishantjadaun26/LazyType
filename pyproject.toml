@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lazytype"
+version = "0.1.0-dev"
+description = "Always-on, low-latency, local-first voice-to-text desktop agent for Windows."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "sounddevice>=0.4.6",
+    "numpy>=1.26.0",
+    "silero-vad>=5.1",
+    "onnxruntime>=1.17.0",
+    "faster-whisper>=1.0.0",
+    "nvidia-cublas-cu12",
+    "nvidia-cudnn-cu12",
+    "pynput>=1.7.6",
+    "pyperclip>=1.8.2",
+    "pywin32>=306; sys_platform == 'win32'",
+    "psutil>=5.9.0",
+    "pystray>=0.19.5",
+    "Pillow>=10.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.4.0",
+    "mypy>=1.10.0",
+    "pre-commit>=3.7.0",
+]
+
+[project.scripts]
+lazytype = "lazytype.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "hardware: tests requiring a microphone, GPU, or Windows desktop session (skipped in CI)",
+]
