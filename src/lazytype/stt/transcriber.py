@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import logging
+import os
+import sys
+from pathlib import Path
 from typing import Any, Protocol
 
 from lazytype.config import STTConfig
@@ -19,6 +22,20 @@ class TranscriberBackend(Protocol):
         ...
 
 
+def _register_nvidia_dll_dirs() -> None:
+    """Add pip-installed nvidia/*/bin directories to DLL search path on Windows."""
+    if sys.platform != "win32":
+        return
+    for site_dir in sys.path:
+        nvidia_dir = Path(site_dir) / "nvidia"
+        if not nvidia_dir.is_dir():
+            continue
+        for bin_dir in nvidia_dir.glob("*/bin"):
+            if bin_dir.is_dir():
+                os.add_dll_directory(str(bin_dir))
+                os.environ["PATH"] = str(bin_dir) + os.pathsep + os.environ.get("PATH", "")
+
+
 class FasterWhisperTranscriber:
     """Resident faster-whisper model with automatic CUDA-to-CPU fallback."""
 
@@ -31,6 +48,7 @@ class FasterWhisperTranscriber:
         from faster_whisper import WhisperModel
 
         if self._config.device == "cuda":
+            _register_nvidia_dll_dirs()
             try:
                 model = WhisperModel(
                     self._config.model,

@@ -6,6 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from lazytype.app import LazyTypeApp
 from lazytype.config import load_config
 from lazytype.diagnostics import format_doctor_report, list_audio_devices, run_doctor
 from lazytype.logging_setup import configure_logging
@@ -61,7 +62,11 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = load_config(args.config)
     configure_logging(cfg.logging.level)
-    print("LazyType pipeline is not wired yet (Phase 1). Run `python -m lazytype doctor`.")
+    app = LazyTypeApp(cfg)
+    try:
+        app.run()
+    except KeyboardInterrupt:
+        app.shutdown()
     return 0
 
 
