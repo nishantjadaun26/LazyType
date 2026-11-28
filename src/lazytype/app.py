@@ -101,9 +101,13 @@ class LazyTypeApp:
                 frame = self.frame_queue.get(timeout=0.1)
             except queue.Empty:
                 continue
-            utterance = self._segmenter.process_frame(frame)
-            if utterance is not None:
-                enqueue_utterance_drop_oldest(self.utterance_queue, utterance)
+            try:
+                utterance = self._segmenter.process_frame(frame)
+                if utterance is not None:
+                    enqueue_utterance_drop_oldest(self.utterance_queue, utterance)
+            except Exception:
+                logger.exception("Error in segmenter loop")
+                self._segmenter.discard_current()
 
     def _transcriber_loop(self) -> None:
         while not self._stop_event.is_set():

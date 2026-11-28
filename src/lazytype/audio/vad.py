@@ -30,9 +30,11 @@ class SileroVAD:
     def is_speech(self, frame: bytes) -> bool:
         """Classify a 512-sample int16 PCM frame as speech or non-speech."""
         import numpy as np
+        import torch
 
         audio = np.frombuffer(frame, dtype=np.int16).astype(np.float32) / 32768.0
-        prob = float(self._model(audio, self._sample_rate).item())
+        tensor = torch.from_numpy(audio)
+        prob = float(self._model(tensor, self._sample_rate).item())
         return prob >= self._threshold
 
     def reset(self) -> None:
